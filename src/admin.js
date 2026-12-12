@@ -7,7 +7,10 @@
  */
 
 import { initTheme } from './theme.js'
-import { getClusters, getReports, patchCluster, deleteReport, deleteCluster, storageErrorMessage } from './storage.js'
+import {
+  getClusters, getReports, patchCluster, deleteReport, deleteCluster, storageErrorMessage,
+  deleteReportWithCluster, removeComment, clearCommentFlags, clearReportFlags,
+} from './storage.js'
 import { listenAuthState, loginWithGoogle, logout, checkAdminAccess, getCurrentUser } from './auth.js'
 import { dangerStyle, categoryLabel, relativeTime, escapeHtml, safeImageSrc } from './utils.js'
 
@@ -356,6 +359,7 @@ async function loadDashboard(isSilent = false) {
     renderFilteredTable()
     renderMapMarkers()
     updatePurgeDemoButton()
+    updateModerationBadge()
 
   } catch (err) {
     console.error('[admin] loadDashboard failed:', err)
@@ -871,6 +875,77 @@ async function purgeDemoData() {
   await loadDashboard()
 }
 
+// ── 10-2. 신고 검토 (모더레이션) ─────────────────────────
+// 이용자가 신고한 제보·댓글을 모아 삭제하거나 신고를 기각한다. (약관상 24시간 내 검토)
+function collectFlagged() {
+  const items = []
+  for (const r of allReports) {
+    if ((Number(r.reportCount) || 0) > 0) {
+      items.push({ kind: 'report', id: r.id, clusterId: r.clusterId, count: Number(r.reportCount), title: r.title || '(제목 없음)', text: r.description || '', createdAt: r.createdAt })
+    }
+  }
+  for (const c of allClusters) {
+    for (const cm of c.comments || []) {
+      if ((Number(cm?.flags) || 0) > 0) {
+        items.push({ kind: 'comment', id: cm.id, clusterId: c.id, count: Number(cm.flags), title: `댓글 · ${cm.author || '익명'}`, text: cm.text || '', createdAt: cm.createdAt })
+      }
+    }
+  }
+  return items.sort((a, b) => b.count - a.count)
+}
+
+function updateModerationBadge() {
+  const el = document.getElementById('moderation-count')
+  if (!el) return
+  const n = collectFlagged().length
+  el.textContent = String(n)
+  el.className = n > 0 ? 'ml-1 px-1.5 rounded-full bg-red-500 text-white' : 'ml-1 text-muted-foreground'
+}
+
+function renderModeration() {
+  const list = document.getElementById('moderation-list')
+  if (!list) return
+  const items = collectFlagged()
+  if (items.length === 0) {
+    list.innerHTML = '<p class="text-center text-muted-foreground py-8">검토할 신고가 없습니다.</p>'
+    return
+  }
+  list.innerHTML = items.map((it, i) => `
+    <div class="p-3 rounded-xl border border-border bg-surface">
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <span class="font-bold text-foreground truncate">${it.kind === 'report' ? '제보' : ''} ${escapeHtml(it.title)}</span>
+        <span class="shrink-0 text-[11px] font-bold text-red-500">신고 ${it.count}회</span>
+      </div>
+      <p class="text-xs text-muted-foreground whitespace-pre-wrap break-words mb-2">${escapeHtml(it.text.slice(0, 300))}</p>
+      <div class="flex justify-end gap-1.5">
+        <a href="detail.html?id=${encodeURIComponent(it.clusterId || '')}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg border border-border text-xs">보기</a>
+        <button type="button" class="btn-mod-dismiss px-2.5 py-1 rounded-lg border border-border text-xs" data-i="${i}">신고 기각</button>
+        <button type="button" class="btn-mod-delete px-2.5 py-1 rounded-lg bg-red-500 text-white text-xs font-bold" data-i="${i}">삭제</button>
+      </div>
+    </div>
+  `).join('')
+
+  const act = async (i, del) => {
+    const it = items[i]
+    if (del && !confirm(`이 ${it.kind === 'report' ? '제보' : '댓글'}을(를) 영구 삭제할까요?`)) return
+    try {
+      if (it.kind === 'report') {
+        await (del ? deleteReportWithCluster(it.id, it.clusterId) : clearReportFlags(it.id))
+      } else {
+        await (del ? removeComment(it.clusterId, it.id) : clearCommentFlags(it.clusterId, it.id))
+      }
+    } catch (err) {
+      console.error('[admin] moderation failed:', err)
+      alert(storageErrorMessage(err, '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'))
+      return
+    }
+    await loadDashboard(true)
+    renderModeration()
+  }
+  list.querySelectorAll('.btn-mod-delete').forEach(b => b.addEventListener('click', () => act(Number(b.dataset.i), true)))
+  list.querySelectorAll('.btn-mod-dismiss').forEach(b => b.addEventListener('click', () => act(Number(b.dataset.i), false)))
+}
+
 // ── 11. CSV 보고서 다운로드 ──────────────────────────────
 function exportToCSV() {
   const filtered = getFilteredClusters()
@@ -1023,6 +1098,13 @@ function bindEventListeners() {
   // CSV 다운로드
   btnExportCSV?.addEventListener('click', exportToCSV)
   document.getElementById('btn-purge-demo')?.addEventListener('click', purgeDemoData)
+  const modModal = document.getElementById('moderation-modal')
+  document.getElementById('btn-moderation')?.addEventListener('click', () => {
+    renderModeration()
+    modModal?.classList.remove('hidden')
+  })
+  document.getElementById('btn-close-moderation')?.addEventListener('click', () => modModal?.classList.add('hidden'))
+  modModal?.addEventListener('click', e => { if (e.target === modModal) modModal.classList.add('hidden') })
 
   // 지도 전체 맞춤
   btnMapFit?.addEventListener('click', () => {

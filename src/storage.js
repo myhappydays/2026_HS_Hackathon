@@ -307,3 +307,52 @@ export async function transactCluster(id, mutate) {
   else if (result) cacheUpsert(CLUSTERS_COLLECTION, result)
   return result
 }
+
+// ── 운영(모더레이션) ─────────────────────────────────────
+
+/** 제보를 삭제하면서 소속 군집도 함께 정리한다 (남은 제보가 없으면 군집 삭제) */
+export async function deleteReportWithCluster(reportId, clusterId) {
+  if (clusterId) {
+    await transactCluster(clusterId, current => {
+      const ids = (current.reportIds || []).filter(id => id !== reportId)
+      if (ids.length === 0) return null
+      return {
+        ...current,
+        reportIds: ids,
+        representId: current.representId === reportId ? ids[0] : current.representId,
+        updatedAt: Date.now(),
+      }
+    })
+  }
+  await deleteReport(reportId)
+}
+
+function mapComments(clusterId, fn) {
+  return transactCluster(clusterId, current => ({
+    ...current,
+    comments: (current.comments || []).flatMap(c => {
+      const next = fn(c)
+      return next === null ? [] : [next]
+    }),
+  }))
+}
+
+/** 댓글 신고 +1 */
+export function flagComment(clusterId, commentId) {
+  return mapComments(clusterId, c => c?.id === commentId ? { ...c, flags: (Number(c.flags) || 0) + 1 } : c)
+}
+
+/** 댓글 삭제 (관리자) */
+export function removeComment(clusterId, commentId) {
+  return mapComments(clusterId, c => c?.id === commentId ? null : c)
+}
+
+/** 댓글 신고 기각 (관리자) */
+export function clearCommentFlags(clusterId, commentId) {
+  return mapComments(clusterId, c => c?.id === commentId ? { ...c, flags: 0 } : c)
+}
+
+/** 제보 신고 기각 (관리자) */
+export function clearReportFlags(reportId) {
+  return patchOne(REPORTS_COLLECTION, reportId, { reportCount: 0 })
+}

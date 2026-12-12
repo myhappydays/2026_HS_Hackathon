@@ -7,6 +7,7 @@ import {
   getClusterById, getReportById, getReportsByIds, getClusters, deleteReport,
   patchReport, patchCluster, flagReport, likeCluster, addClusterComment,
   transactCluster, storageErrorMessage,
+  flagComment,
 } from './storage.js'
 import { dangerStyle, categoryLabel, relativeTime, escapeHtml, safeImageSrc } from './utils.js'
 import { waitForAuth, loginWithGoogle, listenAuthState, getCurrentUser } from './auth.js'
@@ -17,6 +18,8 @@ import { initTheme } from './theme.js'
 initTheme()
 
 const BASE = import.meta.env.BASE_URL || './'
+// 이 횟수 이상 신고된 댓글은 운영팀 검토 전까지 가린다
+const COMMENT_HIDE_THRESHOLD = 3
 const navHome = document.getElementById('nav-home')
 if (navHome) navHome.href = `${BASE}index.html`
 const navHomeFallback = document.getElementById('nav-home-fallback')
@@ -518,7 +521,10 @@ async function renderDetail(cluster, repReport) {
     if (comments.length === 0) {
       commentList.innerHTML = `<p class="text-sm text-muted-foreground text-center py-4">아직 공유된 상황이 없습니다. 첫 번째로 상황을 공유해주세요!</p>`
     } else {
-      commentList.innerHTML = comments.map(c => `
+      const myUid = getCurrentUser()?.uid
+      commentList.innerHTML = comments.map(c => (Number(c.flags) || 0) >= COMMENT_HIDE_THRESHOLD ? `
+        <p class="text-xs text-muted-foreground text-center py-2">신고가 누적되어 가려진 댓글입니다.</p>
+      ` : `
         <div class="flex gap-2">
           <div class="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center flex-shrink-0 font-bold text-xs">
             ${escapeHtml((c.author || '익').charAt(0))}
@@ -529,9 +535,30 @@ async function renderDetail(cluster, repReport) {
               <span class="text-[10px] text-muted-foreground">${relativeTime(c.createdAt)}</span>
             </div>
             <p class="text-sm text-foreground whitespace-pre-wrap break-words">${escapeHtml(c.text)}</p>
+            ${c.id && (!myUid || c.userId !== myUid) ? `
+            <div class="flex justify-end mt-1">
+              <button type="button" class="btn-flag-comment text-[10px] text-muted-foreground hover:text-red-500 transition" data-id="${escapeHtml(c.id)}">🚨 신고</button>
+            </div>` : ''}
           </div>
         </div>
       `).join('')
+
+      commentList.querySelectorAll('.btn-flag-comment').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const cid = btn.getAttribute('data-id')
+          if (!getCurrentUser()) { alert('로그인 후 신고할 수 있습니다.'); return }
+          if (readIdList('my_comment_flags').includes(cid)) { alert('이미 신고한 댓글입니다.'); return }
+          if (!confirm('이 댓글을 부적절한 댓글로 신고하시겠습니까?\n운영팀이 검토 후 조치합니다.')) return
+          try {
+            await flagComment(cluster.id, cid)
+            pushIdList('my_comment_flags', cid)
+            alert('신고가 접수되었습니다.')
+          } catch (err) {
+            console.error('[detail] comment flag failed:', err)
+            alert(storageErrorMessage(err, '신고를 접수하지 못했습니다. 잠시 후 다시 시도해 주세요.'))
+          }
+        })
+      })
     }
   }
 

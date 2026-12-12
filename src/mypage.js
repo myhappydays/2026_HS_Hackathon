@@ -1,6 +1,6 @@
 import { initTheme } from './theme.js';
 import { listenAuthState, logout, deleteCurrentAccount, getCurrentUser } from './auth.js';
-import { getReportsByUserId, deleteReport, getClusters, transactCluster } from './storage.js';
+import { getReportsByUserId, deleteReportWithCluster, getClusters, transactCluster } from './storage.js';
 import { dangerStyle, categoryLabel, relativeTime, escapeHtml, safeImageSrc, toMillis } from './utils.js';
 
 initTheme();
@@ -45,7 +45,7 @@ deleteAccountBtn?.addEventListener('click', async () => {
       const myReports = await getReportsByUserId(user.uid);
       for (const rep of myReports) {
         try {
-          await deleteReport(rep.id);
+          await deleteReportWithCluster(rep.id, rep.clusterId);
         } catch (err) {
           console.warn('[mypage] 제보 삭제 건너뜀:', rep.id, err);
         }
