@@ -1,0 +1,99 @@
+import{A as e,C as t,D as n,M as r,N as i,P as a,S as o,T as s,a as c,c as l,d as u,f as d,h as f,i as p,j as m,l as h,m as g,r as _,s as v,v as y,w as b,x}from"./auth-RDQi7_-N.js";import{n as S,t as C}from"./shareCard-Dnd9648W.js";l();var w=`/`,T=document.getElementById(`nav-home`);T&&(T.href=`${w}index.html`);var E=document.getElementById(`nav-home-fallback`);E&&(E.href=`${w}index.html`);var D=document.getElementById(`loading-state`),O=document.getElementById(`detail-content`),k=document.getElementById(`error-state`),A=new URLSearchParams(location.search).get(`id`),j=null;function M(e){try{let t=JSON.parse(localStorage.getItem(e)||`[]`);return Array.isArray(t)?t:[]}catch{return[]}}function N(e,t){try{localStorage.setItem(e,JSON.stringify([...new Set([...M(e),t])]))}catch{}}function P(){if(D&&D.classList.add(`hidden`),O&&O.classList.add(`hidden`),k&&k.classList.remove(`hidden`),k&&!j&&!document.getElementById(`detail-login-btn`)){let e=k.querySelector(`p`);e&&(e.textContent=`제보 내용은 로그인 후 볼 수 있습니다.`);let t=document.createElement(`button`);t.id=`detail-login-btn`,t.type=`button`,t.className=`px-4 py-2 rounded-full bg-primary text-white text-sm font-semibold`,t.textContent=`구글 로그인`,t.addEventListener(`click`,()=>c()),e?e.insertAdjacentElement(`afterend`,t):k.appendChild(t),p(e=>{e&&location.reload()})}}async function F(){try{j=await v();let e=null;if(A)e=await t(A);else{let t=await b();if(t&&t.length>0)e=t[0];else{P();return}}if(!e){let n=await s(A);n&&(n.clusterId&&(e=await t(n.clusterId)),e||={id:n.clusterId||n.id,representId:n.id,reportIds:[n.id],location:n.location,danger:n.danger,category:n.category,status:n.status||`active`,createdAt:n.createdAt})}if(e||=(await b()).find(e=>e.id===A||e.reportIds&&e.reportIds.includes(A)),!e){P();return}let n=e.representId?await s(e.representId):null;if(!n&&Array.isArray(e.reportIds)&&e.reportIds.length>0)for(let t of e.reportIds){let r=await s(t);if(r){n=r,e.representId=r.id;break}}n||={id:e.representId||e.id,title:e.title||`위험 제보 상세`,description:e.description||``,location:e.location||{address:`위치 정보 없음`},danger:e.danger||`medium`,category:e.category||`road`,createdAt:e.createdAt||Date.now()},await R(e,n);try{C(()=>({clusters:[e],reportsMap:new Map([[n.id,n]]),targetLat:e.location?.lat,targetLng:e.location?.lng,currentRegionName:n.location?.address||``}))}catch(e){console.warn(`[detail] initShareCard error:`,e)}document.getElementById(`btn-share-card`)?.addEventListener(`click`,()=>{S({type:`report`,report:n,cluster:e})}),I(e),L(e,n)}catch(e){console.error(`[detail] Init failed:`,e),P()}}function I(t){let n=()=>M(`my_likes`),r=document.getElementById(`btn-like`);if(!r)return;let a=()=>{r.classList.replace(`bg-primary/10`,`bg-primary`),r.classList.replace(`text-primary`,`text-white`),r.classList.add(`opacity-80`,`cursor-not-allowed`),r.innerHTML=`공감 완료 <span id="like-count" class="ml-1 text-white">${Number(t.likes)||0}</span>`};n().includes(t.id)&&a(),r._hasListener||(r._hasListener=!0,r.addEventListener(`click`,async()=>{if(n().includes(t.id)){alert(`이미 공감(위험 확인)을 표시한 제보입니다.`);return}if(!r.disabled){r.disabled=!0;try{t.likes=(await e(t.id))?.likes??(Number(t.likes)||0)+1,N(`my_likes`,t.id),a()}catch(e){console.error(`[detail] like failed:`,e),alert(i(e,`공감을 반영하지 못했습니다. 잠시 후 다시 시도해 주세요.`))}finally{r.disabled=!1}}}))}function L(e,t){let n=document.getElementById(`comment-form`),r=document.getElementById(`btn-comment-submit`),a=!1,o=async n=>{if(n&&n.preventDefault&&n.preventDefault(),a)return;let o=document.getElementById(`comment-input`),s=o?o.value.trim().slice(0,500):``;if(!s){alert(`공유할 상황을 입력해주세요.`);return}let c=[`익명의 주민`,`동네 보안관`,`지나가는 행인`,`안전 요원`,`목격자`],l=c[Math.floor(Math.random()*c.length)],u={id:`${Date.now()}-${Math.random().toString(36).slice(2,8)}`,text:s,author:l,userId:_()?.uid||null,createdAt:Date.now()};a=!0,r&&(r.disabled=!0);try{let n=await y(e.id,u);e.comments=n?.comments||[...e.comments||[],u],n?.likes!==void 0&&(e.likes=n.likes),o&&(o.value=``),await R(e,t)}catch(e){console.error(`[detail] comment failed:`,e),alert(i(e,`댓글을 등록하지 못했습니다. 잠시 후 다시 시도해 주세요.`))}finally{a=!1,r&&(r.disabled=!1)}};n&&!n._hasListener?(n._hasListener=!0,n.addEventListener(`submit`,o)):r&&!r._hasListener&&(r._hasListener=!0,r.addEventListener(`click`,o))}async function R(e,t){let r=[];try{Array.isArray(e.reportIds)&&e.reportIds.length>0&&(r=await n(e.reportIds))}catch(e){console.warn(`[detail] Fetching cluster reports failed:`,e)}r.length===0&&t&&(r=[t]),V(e,t,r);let a=e.status===`resolved`,s=u(e.danger),c=document.getElementById(`badge-area`),l=document.getElementById(`cluster-danger-badge`),p=document.getElementById(`cluster-cat-badge`),m=document.getElementById(`cluster-count-badge`);!l&&c&&(l=document.createElement(`span`),l.id=`cluster-danger-badge`,c.appendChild(l)),!p&&c&&(p=document.createElement(`span`),p.id=`cluster-cat-badge`,c.appendChild(p)),!m&&c&&(m=document.createElement(`span`),m.id=`cluster-count-badge`,c.appendChild(m)),l&&(a?(l.className=`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-400`,l.innerHTML=`
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/>
+        </svg>
+        해결 완료
+      `):(l.className=`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${s.bg} ${s.text}`,l.textContent=s.label)),p&&(p.className=`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface text-muted-foreground border border-border`,p.textContent=h(e.category)),m&&(e.reportIds&&e.reportIds.length>1?(m.className=`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20`,m.textContent=`${e.reportIds.length}건 묶임`,m.classList.remove(`hidden`)):m.classList.add(`hidden`));let _=document.getElementById(`cluster-title`);_&&(_.textContent=t.title||`위험 제보`);let v=document.getElementById(`cluster-description`);v&&(v.textContent=t.description||``);let y=document.getElementById(`cluster-address`);y&&(y.textContent=t.location?.address||e.location?.address||`위치 정보 없음`);let b=document.getElementById(`cluster-time`);b&&(b.textContent=`${g(e.createdAt||t.createdAt||Date.now())} 제보`);let x=document.getElementById(`related-count`),S=document.getElementById(`related-list`);if(x&&(x.textContent=`총 ${r.length}건`),S){if(S.innerHTML=`
+      <div class="hs-accordion-group space-y-2">
+        ${r.map((e,t)=>{let n=u(e.danger),r=h(e.category),i=!!j&&!!e.userId&&e.userId!==`anonymous`&&j.uid===e.userId,a=d(e.id);return`
+          <div class="hs-accordion bg-surface border border-border rounded-xl overflow-hidden" id="acc-${a}">
+            <button class="hs-accordion-toggle hs-accordion-active:text-primary w-full py-3 px-4 flex items-center justify-between text-left text-sm font-medium text-foreground hover:bg-surface-1 transition gap-3"
+              aria-controls="acc-body-${a}">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5 mb-1">
+                  <span class="inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold ${n.bg} ${n.text}">${n.label}</span>
+                  <span class="text-[10px] text-muted-foreground">${r}</span>
+                  <span class="text-[10px] text-muted-foreground ml-auto">${g(e.createdAt)}</span>
+                </div>
+                <p class="text-sm font-medium text-foreground truncate">${d(e.title)}</p>
+                <p class="text-xs text-muted-foreground truncate mt-0.5">${d(e.description||``)}</p>
+              </div>
+              <svg class="hs-accordion-active:rotate-180 w-4 h-4 flex-shrink-0 self-center text-muted-foreground transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+              </svg>
+            </button>
+
+            <div id="acc-body-${a}" class="hs-accordion-content hidden w-full overflow-hidden transition-[height] duration-300" role="region" aria-labelledby="acc-${a}">
+              <div class="border-t border-border px-4 py-3 space-y-3">
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${n.bg} ${n.text}">${n.label}</span>
+                  <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-surface text-muted-foreground">${r}</span>
+                </div>
+                ${(()=>{let t=f(B(e));return t?`
+                  <div class="js-report-photo relative group cursor-pointer overflow-hidden rounded-xl border border-border bg-black/10" data-id="${a}">
+                    <img src="${t}" alt="제보 사진" class="w-full rounded-xl object-cover transition-transform duration-300 group-hover:scale-105" style="max-height:220px;" onerror="this.parentElement.style.display='none'">
+                    <div class="absolute inset-0 bg-black/0 group-hover:bg-black/35 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
+                      <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-black/80 text-white backdrop-blur-sm border border-white/20 flex items-center gap-1.5 shadow-lg">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6"/></svg>
+                        사진 원본 확대
+                      </span>
+                    </div>
+                  </div>`:``})()}
+                <div>
+                  <p class="text-sm font-semibold text-foreground">${d(e.title)}</p>
+                  ${e.description?`<p class="text-xs text-muted-foreground mt-1 leading-relaxed">${d(e.description)}</p>`:``}
+                </div>
+                <div class="flex flex-col gap-1 text-xs text-muted-foreground">
+                  <div class="flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+                    </svg>
+                    <span>${d(e.location?.address||`위치 정보 없음`)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>${g(e.createdAt)}</span>
+                  </div>
+                </div>
+                <div class="flex justify-end gap-2 mt-3 pt-3 border-t border-border/50">
+                  ${i?`
+                  <button type="button" class="btn-edit-report py-1.5 px-3 bg-surface border border-border text-foreground hover:bg-surface-1 rounded-lg text-xs font-semibold transition" data-id="${a}">
+                    수정
+                  </button>
+                  <button type="button" class="btn-delete-report py-1.5 px-3 bg-red-100 text-red-600 hover:bg-red-200 rounded-lg text-xs font-semibold transition" data-id="${a}">
+                    삭제
+                  </button>
+                  `:`
+                  <button type="button" class="btn-report-report py-1.5 px-3 bg-surface border border-border text-muted-foreground hover:text-red-500 rounded-lg text-xs font-medium transition" data-id="${a}">
+                    🚨 신고
+                  </button>
+                  `}
+                </div>
+              </div>
+            </div>
+          </div>
+          `}).join(``)}
+      </div>
+    `,window.HSAccordion)try{window.HSAccordion.autoInit()}catch{}S.querySelectorAll(`.js-report-photo`).forEach(e=>{e.addEventListener(`click`,()=>{let t=r.find(t=>t.id===e.getAttribute(`data-id`)),n=B(t);n&&f(n)&&H(n,t.title||`현장 사진`)})}),document.querySelectorAll(`.btn-report-report`).forEach(e=>{e.addEventListener(`click`,async t=>{t.stopPropagation();let n=e.getAttribute(`data-id`);if(M(`my_flags`).includes(n)){alert(`이미 신고한 제보입니다.`);return}if(confirm(`이 제보를 불량/허위 제보로 신고하시겠습니까?`))try{await o(n),N(`my_flags`,n),alert(`신고가 접수되었습니다.`)}catch(e){console.error(`[detail] flag failed:`,e),alert(i(e,`신고를 접수하지 못했습니다. 잠시 후 다시 시도해 주세요.`))}})}),document.querySelectorAll(`.btn-edit-report`).forEach(t=>{t.addEventListener(`click`,n=>{n.stopPropagation(),q(e,t.getAttribute(`data-id`))})}),document.querySelectorAll(`.btn-delete-report`).forEach(t=>{t.addEventListener(`click`,n=>{n.stopPropagation();let r=t.getAttribute(`data-id`);confirm(`이 제보를 삭제하시겠습니까?`)&&K(e,r)})})}let C=document.getElementById(`like-count`);C&&(C.textContent=Number(e.likes)||0);let w=e.comments||[],T=document.getElementById(`comment-count`);T&&(T.textContent=`${w.length}개`);let E=document.getElementById(`comment-list`);E&&(w.length===0?E.innerHTML=`<p class="text-sm text-muted-foreground text-center py-4">아직 공유된 상황이 없습니다. 첫 번째로 상황을 공유해주세요!</p>`:E.innerHTML=w.map(e=>`
+        <div class="flex gap-2">
+          <div class="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center flex-shrink-0 font-bold text-xs">
+            ${d((e.author||`익`).charAt(0))}
+          </div>
+          <div class="flex-1 bg-surface border border-border rounded-lg rounded-tl-none p-3">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs font-semibold text-foreground">${d(e.author||`익명`)}</span>
+              <span class="text-[10px] text-muted-foreground">${g(e.createdAt)}</span>
+            </div>
+            <p class="text-sm text-foreground whitespace-pre-wrap break-words">${d(e.text)}</p>
+          </div>
+        </div>
+      `).join(``)),D&&D.classList.add(`hidden`),k&&k.classList.add(`hidden`),O&&O.classList.remove(`hidden`)}var z=0;function B(e){return e&&(e.imageBase64||e.imageUrl||e.image||e.photo||e.photoURL)||null}function V(e,t,n){let r=document.getElementById(`carousel-wrap`),i=document.getElementById(`carousel-track`),a=document.getElementById(`carousel-counter-badge`),o=document.getElementById(`carousel-caption-title`),s=document.getElementById(`carousel-caption-sub`),c=document.getElementById(`btn-carousel-prev`),l=document.getElementById(`btn-carousel-next`),u=document.getElementById(`carousel-dots`),p=document.getElementById(`btn-zoom-image`),m=document.getElementById(`no-photo-banner`),_=[],v=new Set;function y(e,t,n,r,i){!e||typeof e!=`string`||!f(e)||v.has(e)||(v.add(e),_.push({src:e,title:t||`위험 현장 사진`,author:n||`시민 제보`,danger:r||`medium`,createdAt:i||Date.now()}))}if(Array.isArray(n)&&n.forEach(e=>{let t=B(e);t&&y(t,e.title,e.author,e.danger,e.createdAt)}),t){let e=B(t);e&&y(e,t.title,t.author,t.danger,t.createdAt)}if(e){let t=B(e);t&&y(t,e.title||`위험 현장`,`관제 시스템`,e.danger,e.createdAt)}if(z=0,_.length===0){if(r&&r.classList.add(`hidden`),m){m.classList.remove(`hidden`);let t=document.getElementById(`no-photo-icon`),n=document.getElementById(`no-photo-category`);t&&(t.textContent={road:`🕳️`,weather:`🌊`,facility:`⚠️`,safety:`🛡️`}[e?.category]||`⚠️`),n&&(n.textContent=h(e?.category||`road`))}return}if(m&&m.classList.add(`hidden`),r&&r.classList.remove(`hidden`),!i)return;i.innerHTML=_.map((e,t)=>`
+    <div class="carousel-slide-item w-full h-full flex-shrink-0 relative overflow-hidden flex items-center justify-center bg-black/40 cursor-zoom-in" data-index="${t}">
+      <img src="${f(e.src)}" alt="${d(e.title)}" class="w-full h-full object-cover select-none transition-transform duration-300" onerror="this.parentElement.style.opacity='0.4'">
+    </div>
+  `).join(``),u&&(_.length<=1?(u.innerHTML=``,u.classList.add(`hidden`)):(u.classList.remove(`hidden`),u.innerHTML=_.map((e,t)=>`
+        <span class="carousel-dot ${t===0?`active`:``}" data-index="${t}"></span>
+      `).join(``))),_.length<=1?(c?.classList.add(`hidden`),l?.classList.add(`hidden`)):(c?.classList.remove(`hidden`),l?.classList.remove(`hidden`));function b(e){if(_.length===0)return;z=(e+_.length)%_.length,i.style.transform=`translateX(-${z*100}%)`,a&&(a.textContent=`${z+1} / ${_.length}`);let t=_[z];o&&(o.textContent=t.title),s&&(s.textContent=`제보자: ${t.author} · ${g(t.createdAt)}`),u&&u.querySelectorAll(`.carousel-dot`).forEach((e,t)=>{t===z?e.classList.add(`active`):e.classList.remove(`active`)})}b(0),c&&!c._hasListener&&(c._hasListener=!0,c.addEventListener(`click`,e=>{e.stopPropagation(),b(z-1)})),l&&!l._hasListener&&(l._hasListener=!0,l.addEventListener(`click`,e=>{e.stopPropagation(),b(z+1)})),u&&!u._hasListener&&(u._hasListener=!0,u.addEventListener(`click`,e=>{let t=e.target.closest(`.carousel-dot`);if(t){e.stopPropagation();let n=parseInt(t.getAttribute(`data-index`),10);isNaN(n)||b(n)}})),i.querySelectorAll(`.carousel-slide-item`).forEach(e=>{e.addEventListener(`click`,()=>{let t=_[parseInt(e.getAttribute(`data-index`),10)||z];t&&H(t.src,t.title)})}),p&&!p._hasListener&&(p._hasListener=!0,p.addEventListener(`click`,e=>{e.stopPropagation();let t=_[z];t&&H(t.src,t.title)}));let x=document.getElementById(`carousel-viewport`);if(x&&!x._hasTouch){x._hasTouch=!0;let e=0,t=0,n=!1;x.addEventListener(`touchstart`,r=>{_.length<=1||(e=r.touches[0].clientX,t=r.touches[0].clientY,n=!0)},{passive:!0}),x.addEventListener(`touchmove`,r=>{if(!n||_.length<=1)return;let i=r.touches[0].clientX-e,a=r.touches[0].clientY-t;Math.abs(i)>Math.abs(a)&&Math.abs(i)>10&&r.cancelable&&r.preventDefault()},{passive:!1}),x.addEventListener(`touchend`,t=>{if(!n||_.length<=1)return;n=!1;let r=t.changedTouches[0].clientX-e;r>40?b(z-1):r<-40&&b(z+1)},{passive:!0})}}function H(e,t){let n=document.getElementById(`image-lightbox-modal`),r=document.getElementById(`lightbox-image`),i=document.getElementById(`lightbox-caption`);!n||!r||(r.src=e,i&&(i.textContent=t||`현장 사진 확대 보기`),n.classList.remove(`hidden`),document.body.style.overflow=`hidden`)}function U(){let e=document.getElementById(`image-lightbox-modal`),t=document.getElementById(`lightbox-image`);e&&(e.classList.add(`hidden`),t&&(t.src=``),document.body.style.overflow=``)}var W=document.getElementById(`btn-close-lightbox`);W&&!W._hasListener&&(W._hasListener=!0,W.addEventListener(`click`,U));var G=document.getElementById(`image-lightbox-modal`);G&&!G._hasListener&&(G._hasListener=!0,G.addEventListener(`click`,e=>{(e.target===G||e.target.id===`lightbox-container`)&&U()})),document.addEventListener(`keydown`,e=>{e.key===`Escape`&&U()}),F();async function K(e,t){try{let n=await a(e.id,e=>{let n=(e.reportIds||[]).filter(e=>e!==t);return n.length===0?null:{...e,reportIds:n,representId:e.representId===t?n[0]:e.representId,updatedAt:Date.now()}});await x(t),n?(alert(`제보가 삭제되었습니다.`),location.reload()):(alert(`모든 제보가 삭제되어 군집이 사라졌습니다.`),location.href=`${w}index.html`)}catch(e){console.error(`[detail] delete failed:`,e),alert(i(e,`제보를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.`))}}async function q(e,t){let n=await s(t);if(!n){alert(`제보를 찾을 수 없습니다. 이미 삭제되었을 수 있습니다.`);return}let a=prompt(`수정할 내용을 입력하세요 (상세 설명):`,n.description||``);if(!(a===null||a.trim()===``))try{let n=Date.now();await r(t,{description:a.trim(),updatedAt:n});try{await m(e.id,{updatedAt:n})}catch(e){console.warn(`[detail] cluster touch failed:`,e)}alert(`제보 내용이 수정되었습니다.`),location.reload()}catch(e){console.error(`[detail] edit failed:`,e),alert(i(e,`제보를 수정하지 못했습니다. 잠시 후 다시 시도해 주세요.`))}}

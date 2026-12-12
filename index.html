@@ -816,11 +816,11 @@
       }
     }
   </style>
-  <script type="module" crossorigin src="/assets/main-UeaLcH8k.js"></script>
+  <script type="module" crossorigin src="/assets/main-CMD3onqz.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/auth-RDQi7_-N.js">
   <link rel="modulepreload" crossorigin href="/assets/preload-helper-oFk6QUoh.js">
-  <link rel="modulepreload" crossorigin href="/assets/auth-Ced2N3Kp.js">
-  <link rel="modulepreload" crossorigin href="/assets/shareCard-_41v6D9v.js">
-  <link rel="modulepreload" crossorigin href="/assets/clustering-DxfuZ_1P.js">
+  <link rel="modulepreload" crossorigin href="/assets/shareCard-Dnd9648W.js">
+  <link rel="modulepreload" crossorigin href="/assets/clustering-Dsj59xn1.js">
   <link rel="stylesheet" crossorigin href="/assets/auth-EF1mbSxF.css">
   <link rel="stylesheet" crossorigin href="/assets/shareCard-BuxGuvsI.css">
 </head>
@@ -1003,15 +1003,6 @@
           <h2 class="font-semibold text-sm text-foreground">내 주변 위험 제보</h2>
           <div class="flex items-center gap-2">
             <span id="report-count" class="text-xs text-muted-foreground">총 0건</span>
-            <!-- 목업 데이터 주입 버튼 -->
-            <button type="button"
-              id="seed-btn"
-              class="relative inline-flex items-center justify-center w-7 h-7 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
-              title="테스트 데이터 주입">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 5.625c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125"/>
-              </svg>
-            </button>
             <!-- AI 설정 버튼 (Preline Modal trigger) -->
             <button type="button"
               id="ai-settings-btn"
@@ -1191,13 +1182,13 @@
         <!-- 본문 -->
         <div class="flex flex-col gap-5 px-5 py-5 overflow-y-auto max-h-[70vh]">
 
-          <!-- AWS Bedrock Bearer 토큰 -->
+          <!-- Google Gemini API 키 -->
           <div class="flex flex-col gap-1.5">
-            <label for="ai-token-input" class="text-xs font-semibold text-foreground">AWS Bedrock Bearer 토큰</label>
+            <label for="ai-token-input" class="text-xs font-semibold text-foreground">Google Gemini API 키</label>
             <input id="ai-token-input" type="password"
-              placeholder="ABSKQmVkcm9ja..."
+              placeholder="기본 서버 키 자동 연동됨 (개인 키 직접 입력 가능)"
               class="py-2.5 px-3.5 block w-full bg-surface border border-border rounded-xl text-sm text-foreground placeholder:text-muted-foreground font-mono outline-none focus:border-primary transition-colors"/>
-            <p class="text-[11px] text-muted-foreground">이 기기 localStorage에만 저장되며 외부로 전송되지 않습니다.</p>
+            <p class="text-[11px] text-muted-foreground">서버에 기본 등록된 Gemini 키가 사용되며, 필요 시 개인 키를 입력할 수 있습니다.</p>
           </div>
 
           <!-- 모델 선택 (Advanced Select + 검색) -->
@@ -1214,11 +1205,10 @@
                 "extraMarkup": "<div class=\"absolute top-1/2 right-2.5 -translate-y-1/2 pointer-events-none\"><svg class=\"shrink-0 size-3.5 text-muted-foreground\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m7 15 5 5 5-5\"/><path d=\"m7 9 5-5 5 5\"/></svg></div>"
               }'
               class="hidden">
-              <option value="us.anthropic.claude-haiku-4-5-20251001-v1:0">Claude Haiku 4.5</option>
-              <option value="us.anthropic.claude-sonnet-4-6">Claude Sonnet 4.6</option>
-              <option value="us.anthropic.claude-opus-4-6-v1">Claude Opus 4.6</option>
+              <option value="gemini-flash-latest">Gemini Flash (추천)</option>
+              <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
             </select>
-            <p class="text-[11px] text-muted-foreground">토큰 발급: AWS 콘솔 → Bedrock → API 접근</p>
+            <p class="text-[11px] text-muted-foreground">빠르고 정밀한 Gemini Flash 모델로 실시간 안전 브리핑을 분석합니다.</p>
           </div>
 
           <hr class="border-border">

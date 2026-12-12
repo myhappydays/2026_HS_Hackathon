@@ -90,9 +90,8 @@
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
   </style>
-  <script type="module" crossorigin src="/assets/admin-Cz3CpypB.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/preload-helper-oFk6QUoh.js">
-  <link rel="modulepreload" crossorigin href="/assets/auth-Ced2N3Kp.js">
+  <script type="module" crossorigin src="/assets/admin-DGsd6SEm.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/auth-RDQi7_-N.js">
   <link rel="stylesheet" crossorigin href="/assets/auth-EF1mbSxF.css">
 </head>
 <body class="bg-background-1 text-foreground min-h-screen flex flex-col antialiased selection:bg-primary/20 selection:text-primary">
@@ -186,6 +185,13 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
         </svg>
         <span class="hidden sm:inline">새각 동기화</span>
+      </button>
+
+      <!-- 해커톤 시연용 데모 데이터(demo-*) 일괄 삭제 — 남아 있을 때만 표시 -->
+      <button type="button" id="btn-purge-demo"
+        class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/40 bg-surface hover:bg-red-500/10 text-red-500 text-xs font-semibold transition-all shadow-sm active:scale-95"
+        title="시연용 데모 제보(demo-*)를 모두 삭제">
+        <span>데모 데이터 삭제</span>
       </button>
 
       <!-- CSV 보고서 다운로드 버튼 -->
