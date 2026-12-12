@@ -7,7 +7,7 @@
  */
 
 import { initTheme } from './theme.js'
-import { getClusters, getReports, patchCluster, storageErrorMessage } from './storage.js'
+import { getClusters, getReports, patchCluster, deleteReport, deleteCluster, storageErrorMessage } from './storage.js'
 import { listenAuthState, loginWithGoogle, logout, checkAdminAccess, getCurrentUser } from './auth.js'
 import { dangerStyle, categoryLabel, relativeTime, escapeHtml, safeImageSrc } from './utils.js'
 
@@ -355,6 +355,7 @@ async function loadDashboard(isSilent = false) {
     renderRankingBoard()
     renderFilteredTable()
     renderMapMarkers()
+    updatePurgeDemoButton()
 
   } catch (err) {
     console.error('[admin] loadDashboard failed:', err)
@@ -845,6 +846,31 @@ function toggleSheetView(forceState = null) {
   renderFilteredTable()
 }
 
+// ── 10-1. 데모 데이터 정리 ──────────────────────────────
+// 해커톤 시연 때 자동 주입된 데모 제보(문서 ID가 demo- 로 시작)를 운영 DB에서 걷어낸다.
+const isDemoId = id => typeof id === 'string' && id.startsWith('demo-')
+
+function updatePurgeDemoButton() {
+  const btn = document.getElementById('btn-purge-demo')
+  if (!btn) return
+  const count = allClusters.filter(c => isDemoId(c.id)).length
+    + [...allReportsMap.keys()].filter(isDemoId).length
+  btn.classList.toggle('hidden', count === 0)
+  btn.querySelector('span').textContent = `데모 데이터 삭제 (${count})`
+}
+
+async function purgeDemoData() {
+  const reportIds = [...allReportsMap.keys()].filter(isDemoId)
+  const clusterIds = allClusters.map(c => c.id).filter(isDemoId)
+  if (reportIds.length + clusterIds.length === 0) return
+  if (!confirm(`시연용 데모 제보 ${reportIds.length}건과 군집 ${clusterIds.length}건을 영구 삭제합니다.\n실제 사용자 제보는 지워지지 않습니다. 계속할까요?`)) return
+  let failed = 0
+  for (const id of reportIds) { try { await deleteReport(id) } catch { failed++ } }
+  for (const id of clusterIds) { try { await deleteCluster(id) } catch { failed++ } }
+  alert(failed ? `${failed}건을 삭제하지 못했습니다. 다시 시도해 주세요.` : '데모 데이터를 모두 삭제했습니다.')
+  await loadDashboard()
+}
+
 // ── 11. CSV 보고서 다운로드 ──────────────────────────────
 function exportToCSV() {
   const filtered = getFilteredClusters()
@@ -996,6 +1022,7 @@ function bindEventListeners() {
 
   // CSV 다운로드
   btnExportCSV?.addEventListener('click', exportToCSV)
+  document.getElementById('btn-purge-demo')?.addEventListener('click', purgeDemoData)
 
   // 지도 전체 맞춤
   btnMapFit?.addEventListener('click', () => {

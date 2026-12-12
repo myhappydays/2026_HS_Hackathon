@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "live.hejolive.fermata",
+      "sha256_cert_fingerprints": [
+        "F9:11:B7:2D:73:5E:1D:39:6D:9E:45:66:74:82:3F:C3:FE:1A:A0:D1:A3:03:C4:7E:9A:F8:EC:6F:F5:F7:5A:A2"
+      ]
+    }
+  }
+]

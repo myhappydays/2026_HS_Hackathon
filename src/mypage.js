@@ -1,6 +1,6 @@
 import { initTheme } from './theme.js';
 import { listenAuthState, logout, deleteCurrentAccount, getCurrentUser } from './auth.js';
-import { getReportsByUserId, deleteReport } from './storage.js';
+import { getReportsByUserId, deleteReport, getClusters, transactCluster } from './storage.js';
 import { dangerStyle, categoryLabel, relativeTime, escapeHtml, safeImageSrc, toMillis } from './utils.js';
 
 initTheme();
@@ -52,6 +52,24 @@ deleteAccountBtn?.addEventListener('click', async () => {
       }
     } catch (err) {
       console.warn('[mypage] 내 제보 조회 실패:', err);
+    }
+
+    // 1-1. 본인이 쓴 댓글 정리 (댓글은 군집 문서 안 배열에 들어 있다)
+    try {
+      const clusters = await getClusters();
+      for (const c of clusters) {
+        if (!(c.comments || []).some(cm => cm?.userId === user.uid)) continue;
+        try {
+          await transactCluster(c.id, cur => ({
+            ...cur,
+            comments: (cur.comments || []).filter(cm => cm?.userId !== user.uid),
+          }));
+        } catch (err) {
+          console.warn('[mypage] 댓글 삭제 건너뜀:', c.id, err);
+        }
+      }
+    } catch (err) {
+      console.warn('[mypage] 댓글 조회 실패:', err);
     }
 
     // 2. Firebase 인증 계정 영구 삭제 (필요 시 Google 재인증 팝업 자동 표시)

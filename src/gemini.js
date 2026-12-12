@@ -3,7 +3,8 @@
  * Google Gemini AI 호출 모듈 (페르마타 안전 브리핑 & SNS 공유 카드)
  *
  * - Cloudflare Worker 프록시(/summarize) 우선 호출
- * - 로컬 환경변수(VITE_GEMINI_API_KEY) 또는 사용자 지정 키로 직접 호출 Fallback
+ * - 프록시 실패 시, 사용자가 직접 입력한 개인 키가 있을 때만 직접 호출 Fallback
+ *   (VITE_GEMINI_API_KEY 는 로컬 개발용 — 배포 빌드에 넣으면 키가 공개되므로 금지)
  * - 음악적 감성(Fermata)의 한국어 안전 알림 생성
  */
 
@@ -29,19 +30,10 @@ export const MODELS = [
 const WORKER_BASE = (import.meta.env.VITE_SUMMARY_API_URL || import.meta.env.VITE_CATEGORY_API_URL || 'https://fermata-report-clef-v4.hejoliv.workers.dev').replace(/\/+$/, '')
 const ENV_API_KEY = (import.meta.env.VITE_GEMINI_API_KEY || '').trim()
 
-// 팀원 누구나 추가 서버 설정이나 배포 없이도 즉시 작동하도록 지원하는 내장 Fallback 키
-const BUILTIN_KEY = (() => {
-  try {
-    return atob('QVEuQWI4Uk42TFdqYUtOd3djVGtfWkxaMFNJUzR3N0lqQUxuRG9kWHdCVkJCUks0bUxBZXc=')
-  } catch {
-    return ''
-  }
-})()
-
 // ── 토큰/설정 관리 ────────────────────────────────────────
 
 export function getToken() {
-  return localStorage.getItem(STORAGE_KEY_TOKEN) || ENV_API_KEY || BUILTIN_KEY || ''
+  return localStorage.getItem(STORAGE_KEY_TOKEN) || ENV_API_KEY || ''
 }
 
 export function saveToken(t) {
@@ -58,7 +50,7 @@ export function saveModel(m) {
 }
 
 /**
- * 기본적으로 서버 프록시 및 클라이언트 Fallback 키가 준비되어 있으므로 항상 true 반환
+ * 기본적으로 서버 프록시(/summarize)가 준비되어 있으므로 항상 true 반환
  */
 export function isConfigured() {
   return true

@@ -10,6 +10,12 @@
       "name": "CATEGORY_LIMIT",
       "namespace_id": "784310",
       "simple": { "limit": 60, "period": 60 }
+    },
+    {
+      // /summarize (Gemini) — IP당 분당 10회
+      "name": "SUMMARY_LIMIT",
+      "namespace_id": "784311",
+      "simple": { "limit": 10, "period": 60 }
     }
   ]
 }

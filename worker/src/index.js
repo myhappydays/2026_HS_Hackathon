@@ -4,7 +4,6 @@ const MODEL = '@cf/cloudflare/clef-flash'
 const ALLOWED_ORIGINS = new Set([
   'https://hejolive.live',
   'https://www.hejolive.live',
-  'https://myhappydays.github.io',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
   'http://localhost:5174',
@@ -57,6 +56,14 @@ export default {
       const apiKey = env.GEMINI_API_KEY
       if (!apiKey) return json({ error: 'gemini_api_key_not_configured' }, 503, origin)
 
+      // 공개 프록시로 악용되지 않도록: 크기 제한 + 요청 속도 제한 + 정해진 형태만 중계
+      const length = Number(request.headers.get('Content-Length') || 0)
+      if (length > 24000) return json({ error: 'request_too_large' }, 413, origin)
+      if (!env.SUMMARY_LIMIT) return json({ error: 'worker_not_configured' }, 503, origin)
+      const ip = request.headers.get('CF-Connecting-IP') || 'unknown'
+      const { success } = await env.SUMMARY_LIMIT.limit({ key: `summary:${ip}` })
+      if (!success) return json({ error: 'rate_limited' }, 429, origin)
+
       let body
       try {
         body = await request.json()
@@ -64,19 +71,21 @@ export default {
         return json({ error: 'invalid_json' }, 400, origin)
       }
 
-      const systemText = body.systemPrompt || ''
-      const userText = body.userPrompt || (typeof body.prompt === 'string' ? body.prompt : '')
-      if (!userText && !body.contents) {
-        return json({ error: 'empty_prompt' }, 400, origin)
+      const systemText = typeof body?.systemPrompt === 'string' ? body.systemPrompt : ''
+      const userText = typeof body?.userPrompt === 'string' ? body.userPrompt : ''
+      if (!userText) return json({ error: 'empty_prompt' }, 400, origin)
+      if (systemText.length > 4000 || userText.length > 16000) {
+        return json({ error: 'prompt_too_long' }, 413, origin)
       }
+      const temperature = typeof body.temperature === 'number'
+        ? Math.min(Math.max(body.temperature, 0), 1) : 0.3
+      const maxOutputTokens = typeof body.maxOutputTokens === 'number'
+        ? Math.min(Math.max(Math.floor(body.maxOutputTokens), 1), 1024) : 1024
 
-      const geminiPayload = body.contents ? body : {
+      const geminiPayload = {
         ...(systemText ? { systemInstruction: { parts: [{ text: systemText }] } } : {}),
         contents: [{ parts: [{ text: userText }] }],
-        generationConfig: {
-          temperature: typeof body.temperature === 'number' ? body.temperature : 0.3,
-          maxOutputTokens: typeof body.maxOutputTokens === 'number' ? body.maxOutputTokens : 1024,
-        }
+        generationConfig: { temperature, maxOutputTokens },
       }
 
       try {
@@ -93,15 +102,16 @@ export default {
         )
 
         if (!geminiRes.ok) {
-          const errText = await geminiRes.text()
-          return json({ error: 'gemini_api_error', details: errText }, geminiRes.status, origin)
+          console.error('Gemini error:', geminiRes.status, (await geminiRes.text()).slice(0, 300))
+          return json({ error: 'gemini_api_error' }, geminiRes.status === 429 ? 429 : 502, origin)
         }
 
         const data = await geminiRes.json()
         const text = data.candidates?.[0]?.content?.parts?.[0]?.text || ''
         return json({ ok: true, text, model: 'gemini-flash-latest' }, 200, origin)
       } catch (err) {
-        return json({ error: 'gemini_request_failed', message: err?.message || String(err) }, 500, origin)
+        console.error('Gemini request failed:', err?.message || String(err))
+        return json({ error: 'gemini_request_failed' }, 502, origin)
       }
     }
 

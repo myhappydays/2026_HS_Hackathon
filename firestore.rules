@@ -29,8 +29,12 @@ service cloud.firestore {
       // 그 외 로그인 사용자는 신고 횟수(reportCount)와 군집 배정(clusterId)만 갱신 가능.
       allow update: if isAdmin()
         || (signedIn() && resource.data.userId == request.auth.uid)
+        // 신고 횟수는 한 번에 +1 만 허용 (임의 값으로 조작 방지)
         || (signedIn()
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reportCount', 'clusterId']));
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reportCount'])
+            && request.resource.data.reportCount == resource.data.get('reportCount', 0) + 1)
+        || (signedIn()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clusterId']));
       allow delete: if isAdmin()
         || (signedIn() && resource.data.userId == request.auth.uid);
     }

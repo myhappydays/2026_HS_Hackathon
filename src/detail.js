@@ -9,7 +9,7 @@ import {
   transactCluster, storageErrorMessage,
 } from './storage.js'
 import { dangerStyle, categoryLabel, relativeTime, escapeHtml, safeImageSrc } from './utils.js'
-import { waitForAuth, loginWithGoogle, listenAuthState } from './auth.js'
+import { waitForAuth, loginWithGoogle, listenAuthState, getCurrentUser } from './auth.js'
 import { initShareCard, openShareModal } from './shareCard.js'
 import { initTheme } from './theme.js'
 
@@ -241,6 +241,8 @@ function setupComments(cluster, repReport) {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       text,
       author: randomName,
+      // 화면에는 익명으로만 보이지만, 계정 삭제 시 본인 댓글을 찾아 지우고 운영 제재에 쓰기 위해 저장한다
+      userId: getCurrentUser()?.uid || null,
       createdAt: Date.now(),
     }
 

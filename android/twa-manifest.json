@@ -1,0 +1,64 @@
+{
+  "packageId": "live.hejolive.fermata",
+  "host": "hejolive.live",
+  "name": "Fermata - 우리 동네 AI 안전 지도",
+  "launcherName": "Fermata",
+  "display": "standalone",
+  "themeColor": "#09090B",
+  "themeColorDark": "#000000",
+  "navigationColor": "#000000",
+  "navigationColorDark": "#000000",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#09090B",
+  "enableNotifications": false,
+  "startUrl": "/index.html",
+  "iconUrl": "https://hejolive.live/icon-512.png",
+  "maskableIconUrl": "https://hejolive.live/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "~/.local/share/fermata-android/keys/fermata-upload.jks",
+    "alias": "upload"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "위험 제보하기",
+      "shortName": "제보하기",
+      "url": "https://hejolive.live/report.html",
+      "chosenIconUrl": "https://hejolive.live/icon-192.png"
+    },
+    {
+      "name": "마이페이지",
+      "shortName": "마이페이지",
+      "url": "https://hejolive.live/mypage.html",
+      "chosenIconUrl": "https://hejolive.live/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-core",
+  "webManifestUrl": "https://hejolive.live/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": {
+      "enabled": true
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://hejolive.live/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import worker from './index.js'
 
-const origin = 'https://myhappydays.github.io'
+const origin = 'https://hejolive.live'
 const env = {
   CATEGORY_LIMIT: { limit: async () => ({ success: true }) },
   AI: { run: async (model, input) => {
@@ -150,3 +150,30 @@ test('summarize rejects invalid origin', async () => {
   assert.equal(response.status, 403)
 })
 
+
+function summarize(body, testEnv) {
+  return worker.fetch(new Request('https://example.workers.dev/summarize', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }), testEnv)
+}
+
+test('summarize is rate limited per client', async () => {
+  const testEnv = { GEMINI_API_KEY: 'k', SUMMARY_LIMIT: { limit: async () => ({ success: false }) } }
+  const response = await summarize({ userPrompt: '요약' }, testEnv)
+  assert.equal(response.status, 429)
+})
+
+test('summarize does not relay arbitrary Gemini payloads', async () => {
+  const testEnv = { GEMINI_API_KEY: 'k', SUMMARY_LIMIT: { limit: async () => ({ success: true }) } }
+  const response = await summarize({ contents: [{ parts: [{ text: 'x' }] }] }, testEnv)
+  assert.equal(response.status, 400)
+  assert.deepEqual(await response.json(), { error: 'empty_prompt' })
+})
+
+test('summarize rejects overlong prompts', async () => {
+  const testEnv = { GEMINI_API_KEY: 'k', SUMMARY_LIMIT: { limit: async () => ({ success: true }) } }
+  const response = await summarize({ userPrompt: 'a'.repeat(16001) }, testEnv)
+  assert.equal(response.status, 413)
+})

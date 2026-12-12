@@ -73,11 +73,11 @@ Fermata(페르마타)는 시민이 직접 생활 주변의 잠재 위험요인�
 
 ## 3. 정책 URL (Play Console 입력용)
 
-`main` 브랜치에 병합되어 GitHub Pages로 배포되면 아래 URL이 즉시 활성화됩니다.
+`main` 브랜치에 병합되어 커스텀 도메인(hejolive.live)으로 배포되면 아래 URL이 즉시 활성화됩니다.
 
-- **개인정보처리방침 URL**: `https://myhappydays.github.io/2026_HS_Hackathon/privacy.html`
-- **이용약관 및 커뮤니티 운영 방침 URL**: `https://myhappydays.github.io/2026_HS_Hackathon/terms.html`
-- **계정 삭제 요청 URL** *(데이터 보안 양식 입력용)*: `https://myhappydays.github.io/2026_HS_Hackathon/privacy.html`
+- **개인정보처리방침 URL**: `https://hejolive.live/privacy.html`
+- **이용약관 및 커뮤니티 운영 방침 URL**: `https://hejolive.live/terms.html`
+- **계정 삭제 요청 URL** *(데이터 보안 양식 입력용)*: `https://hejolive.live/privacy.html#account-deletion`
 
 ---
 
@@ -91,7 +91,7 @@ Play Console > 앱 콘텐츠 > **데이터 보안** 단계에서 아래 항목 �
 - **사용자가 데이터 삭제를 요청할 수 있는 방법을 제공하나요?** → **예**
   - **계정 생성 지원 여부**: 예 (Google OAuth 소셜 로그인)
   - **앱 내 계정 삭제 지원**: 예 (`마이페이지 → 계정 삭제(회원 탈퇴)`에서 즉시 영구 삭제 가능)
-  - **계정 삭제 URL**: `https://myhappydays.github.io/2026_HS_Hackathon/privacy.html`
+  - **계정 삭제 URL**: `https://hejolive.live/privacy.html#account-deletion`
 
 ### 2단계: 수집하는 데이터 유형 체크표
 
